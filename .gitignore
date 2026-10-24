@@ -1,0 +1,5 @@
+mysql.env
+*.env
+logs/
+.DS_Store
+*.csv
