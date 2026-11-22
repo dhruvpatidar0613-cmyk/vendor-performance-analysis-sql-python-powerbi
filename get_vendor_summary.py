@@ -7,25 +7,27 @@ from dotenv import load_dotenv
 from urllib.parse import quote_plus
 from sqlalchemy import create_engine
 
+# 1. Setup Logging
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(
     filename="logs/get_vendor_summary.log",
-    level=logging.DEBUG,
+    level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     filemode="a",
     force=True,
 )
 
+# 2. Database Engine
 load_dotenv("mysql.env")
-password = quote_plus(os.getenv("MYSQL_PASSWORD"))
+password = quote_plus(os.getenv("MYSQL_PASSWORD", ""))
 engine = create_engine(
     f"mysql+pymysql://root:{password}@localhost:3306/vendor_performance2"
 )
 
 
 def create_vendor_summary(engine):
-    """This function will merge the different tables to get the overall vendor summary and add new columns in the resulting data."""
-    query = """
+    """Aggregate raw tables into a unified vendor summary."""
+    final_query = """
     WITH PurchaseSummary AS (
         SELECT
             p.VendorNumber, p.VendorName, p.Brand, p.Description,
@@ -41,7 +43,6 @@ def create_vendor_summary(engine):
     SalesSummary AS (
         SELECT
             VendorNo, Brand,
-            ROUND(SUM(SalesPrice), 2) AS TotalSalesPrice,
             ROUND(SUM(SalesQuantity), 2) AS TotalSalesQuantity,
             ROUND(SUM(SalesDollars), 2) AS TotalSalesDollars,
             ROUND(SUM(ExciseTax), 2) AS TotalExciseTax
@@ -55,7 +56,7 @@ def create_vendor_summary(engine):
     )
     SELECT
         ps.*,
-        ss.TotalSalesPrice, ss.TotalSalesQuantity,
+        ss.TotalSalesQuantity,
         ss.TotalSalesDollars, ss.TotalExciseTax,
         fs.FreightCost
     FROM PurchaseSummary AS ps
@@ -65,7 +66,7 @@ def create_vendor_summary(engine):
         ON ps.VendorNumber = fs.VendorNumber
     ORDER BY ps.TotalPurchaseDollars DESC
     """
-    return pd.read_sql(query, engine)
+    return pd.read_sql(final_query, engine)
 
 
 def clean_data(df):
@@ -92,9 +93,8 @@ def clean_data(df):
 
     return df
 
-
 def create_table(engine):
-    """This function will drop and re-create the table with our own column types."""
+    """Drop and recreate the target schema with optimized data types."""
     raw_conn = engine.raw_connection()
     cursor = raw_conn.cursor()
     cursor.execute("DROP TABLE IF EXISTS vendor_sales_summary")
@@ -109,13 +109,12 @@ def create_table(engine):
         Volume DECIMAL(10,2),
         TotalPurchaseQuantity BIGINT,
         TotalPurchaseDollars DECIMAL(15,2),
-        TotalSalesPrice DECIMAL(15,2),
         TotalSalesQuantity BIGINT,
         TotalSalesDollars DECIMAL(15,2),
         TotalExciseTax DECIMAL(15,2),
         FreightCost DECIMAL(15,2),
         GrossProfit DECIMAL(15,2),
-        ProfitMargin DECIMAL(12,2),
+        ProfitMargin DECIMAL(15,4),
         StockTurnOver DECIMAL(15,4),
         SalesToPurchaseRatio DECIMAL(15,4),
         PRIMARY KEY (VendorNumber, Brand)
@@ -127,27 +126,30 @@ def create_table(engine):
 
 
 def ingest_db(df, table_name, engine):
-    """This function will append the dataframe to the table created by create_table()."""
+    """Append the processed DataFrame into the MySQL table."""
     df.to_sql(table_name, con=engine, if_exists="append", index=False)
 
 
 if __name__ == "__main__":
     start = time.time()
 
-    logging.info("Creating Vendor Summary Table")
+    logging.info("Starting ETL pipeline...")
+    print("Running aggregation query across raw tables to create vendor summary...")
     summary_df = create_vendor_summary(engine)
     logging.info(summary_df.head())
 
-    logging.info("Cleaning data...")
+    logging.info("Cleaning data and computing ratios...")
     clean_df = clean_data(summary_df)
     logging.info(clean_df.head())
 
-    logging.info("Creating table")
+    logging.info("Creating target MySQL table...")
     create_table(engine)
 
-    logging.info("Ingesting data")
+    logging.info("Loading cleaned vendor summary into MySQL...")
     ingest_db(clean_df, "vendor_sales_summary", engine)
 
-    logging.info(f"Completed in {round((time.time() - start) / 60, 2)} minutes")
-    print("Done. Rows saved:", len(clean_df))
+    end = time.time()
+    total_time = (end - start) / 60
 
+    logging.info(f"ETL pipeline completed in {round(total_time, 2)} minutes.")
+    print(f"Done. Successfully saved {len(clean_df)} rows in {round(total_time, 2)} minutes.")

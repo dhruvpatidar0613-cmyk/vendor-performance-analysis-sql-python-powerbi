@@ -1,0 +1,11 @@
+pandas
+numpy
+sqlalchemy
+pymysql
+python-dotenv
+matplotlib
+seaborn
+plotly
+kaleido
+scipy
+jupyter

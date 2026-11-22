@@ -1,21 +1,22 @@
+# Use this script to save csv files into database with their filename as tablename
+
+import os
+import time
+import logging
+import pandas as pd
 from dotenv import load_dotenv
 from urllib.parse import quote_plus
 from sqlalchemy import create_engine, text
-import os 
-import pandas as pd
-import pandas as pd 
-import logging 
-import time 
 
 logging.basicConfig(
-    filename="logs/ingestion_db.log",
+    filename='logs/ingestion_db.log',
     level=logging.DEBUG,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-    filemode="a",
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    filemode='a',
     force=True
 )
 
-data_path = "/Users/apple/Downloads/data"
+data_path = '/Users/apple/Downloads/data'
 
 
 load_dotenv('mysql.env')
@@ -28,7 +29,7 @@ engine = create_engine(
 print('MYSQL connection ready')
 
 with engine.connect() as conn:
-    print('Connection test:', conn.execute(text("select 1")).fetchone())
+    print('Connection test:', conn.execute(text('select 1')).fetchone())
 
 
 
@@ -42,16 +43,15 @@ def load_raw_data():
     '''This function will load the CSVs in Dataframe and ingest in db'''
     start = time.time()
     for file in os.listdir(data_path):
-        if file.endswith(".csv"):
+        if file.endswith('.csv'):
             df = pd.read_csv(os.path.join(data_path, file))
             logging.info(f'INSERTING {file} in db')
             ingest_db(df, file[:-4], engine)
     end = time.time()
     total_time = (end - start)/60
-    logging.info("-----------Ingestion complete----------")
+    logging.info('-----------Ingestion complete----------')
     logging.info(f'\nTotal Time Taken: {total_time} minutes')    
 
 
 if __name__ == '__main__':
     load_raw_data()
-
