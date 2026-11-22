@@ -62,9 +62,9 @@ vendor-performance-analysis/
 │   └── get_vendor_summary.py
 │
 ├── notebooks/                  # Jupyter notebooks
-│   ├── Exploratory_data_analysis.ipynb
-│   ├── Vendor_Performance_Analysis_static.ipynb
-│   └── Vendor_Performance_Analysis_interactive.ipynb
+│   ├── exploratory_data_analysis.ipynb
+│   ├── vendor_performance_analysis_static.ipynb
+│   └── vendor_performance_analysis_interactive.ipynb
 │
 ├── charts/                     # Exported analytical charts (PNGs)
 │   ├── 01_margin_vs_sales.png
@@ -157,9 +157,9 @@ python scripts/ingestion_db.py
 python scripts/get_vendor_summary.py
 ```
 4. Open and run notebooks:
-- `notebooks/Exploratory_data_analysis.ipynb`
-- `notebooks/Vendor_Performance_Analysis_static.ipynb`
-- `notebooks/Vendor_Performance_Analysis_interactive.ipynb`
+- `notebooks/exploratory_data_analysis.ipynb`
+- `notebooks/vendor_performance_analysis_static.ipynb`
+- `notebooks/vendor_performance_analysis_interactive.ipynb`
 
 5. Open Power BI Dashboard:
 - `dashboard/vendor_performance_dashboard.pbix`
