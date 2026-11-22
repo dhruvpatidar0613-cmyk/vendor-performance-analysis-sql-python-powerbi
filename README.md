@@ -50,7 +50,7 @@ Effective inventory and sales management are critical in the retail sector. This
 ## Project Structure
 
 ```
-vendor-performance-analysis/
+vendor-performance-analysis-sql-python-powerbi/
 │
 ├── README.md
 ├── .gitignore
@@ -146,7 +146,7 @@ vendor-performance-analysis/
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/dhruvpatidar0613-cmyk/vendor-performance-analysis.git
+git clone https://github.com/dhruvpatidar0613-cmyk/vendor-performance-analysis-sql-python-powerbi.git
 ```
 2. Load the CSVs and ingest into database:
 ```bash
