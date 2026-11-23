@@ -57,16 +57,16 @@ vendor-performance-analysis-sql-python-powerbi/
 ├── requirements.txt
 ├── Vendor Performance Report.pdf
 │
-├── scripts/                    # Python scripts for ingestion and processing
+├── scripts/                          # Python scripts for ingestion and processing
 │   ├── ingestion_db.py
 │   └── get_vendor_summary.py
 │
-├── notebooks/                  # Jupyter notebooks
+├── notebooks/                        # Jupyter notebooks
 │   ├── exploratory_data_analysis.ipynb
 │   ├── vendor_performance_analysis_static.ipynb
 │   └── vendor_performance_analysis_interactive.ipynb
 │
-├── charts/                     # Exported analytical charts (PNGs)
+├── charts/                           # Exported analytical charts (PNGs)
 │   ├── 01_margin_vs_sales.png
 │   ├── 02_Top_10_Vendor&Brands_by_sales.png
 │   ├── 03_Pareto_Chart_Vendor_Contribution.png
@@ -74,10 +74,14 @@ vendor-performance-analysis-sql-python-powerbi/
 │   ├── 05_Impact_of_Bulk_Purchasing_on_Unit_Price.png
 │   └── 06_Confidence_Interval_Comparison_Top_vs_Low_Vendors.png
 │
-├── dashboard/                  # Power BI dashboard file
+├── dashboard/                        # Power BI dashboard file
 │   └── vendor_performance_dashboard.pbix
 │
-└── images/                     # Dashboard screenshot
+├── presentation/                     # Executive slide deck (PDF & editable PPTX)
+│   ├── vendor_performance_presentation.pdf
+│   └── vendor_performance_presentation.pptx
+│
+└── images/                           # Dashboard screenshot
     └── dashboard.png
 ```
 
