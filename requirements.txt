@@ -8,4 +8,6 @@ seaborn
 plotly
 kaleido
 scipy
+nbformat
 jupyter
+ipykernel
