@@ -20,7 +20,7 @@ Analyzing vendor efficiency and profitability to support strategic purchasing an
 - [Author & Contact](#author--contact)
 ## Overview
 
-This project evaluates vendor performance and retail inventory dynamics to drive strategic insights for purchasing, pricing, and inventory optimization. A complete data pipeline was built using SQL for ETL, Python for analysis and hypothesis testing, and Power BI for visualization.
+This project evaluates vendor performance and retail inventory dynamics to drive strategic insights for purchasing, pricing, and inventory optimization. A complete data pipeline was built using SQL for ETL/ELT, Python for analysis and hypothesis testing, and Power BI for visualization.
 
 ---
 ## Business Problem
@@ -35,9 +35,12 @@ Effective inventory and sales management are critical in the retail sector. This
 ---
 ## Dataset
 
-- Multiple CSV files located in `/data/` folder (sales, vendors, inventory)
-- Summary table (`vendor_sales_summary`) created from ingested data in MySQL and used for analysis
+- Multiple raw CSV files ingested into MySQL (`purchases`, `purchase_prices`, `sales`, `vendor_invoice`, `begin_inventory`, `end_inventory`)
+- Aggregated analytical table (`vendor_sales_summary`) built via pre-aggregated CTEs using composite `PRIMARY KEY (VendorNumber, Brand)`
 
+### Database Schema (ERD)
+
+![Vendor Database ERD](images/vendor_database_erd.png)
 ---
 ## Tools & Technologies
 
@@ -81,9 +84,10 @@ vendor-performance-analysis-sql-python-powerbi/
 │   ├── vendor_performance_presentation.pdf
 │   └── vendor_performance_presentation.pptx
 │
-└── images/                           # Dashboard screenshot
-    └── dashboard.png
-```
+└── images/                           # Dashboard & Database PNG
+     ├── vendor_database_erd.png
+     └── vendor_performance_dashboard.png
+``` 
 
 ---
 ## Data Cleaning & Preparation
@@ -112,6 +116,10 @@ vendor-performance-analysis-sql-python-powerbi/
 - Strong between Purchase Qty & Sales Qty (1.00)
 - Moderate positive between Stock Turnover & Profit Margin (0.40)
 
+**Interactive & Static Notebooks:**
+- **[Static Notebook (GitHub Preview)](notebooks/vendor_performance_analysis_static.ipynb):** Renders all charts natively on GitHub.
+- **[Interactive Notebook (nbviewer)](https://nbviewer.org/github/dhruvpatidar0613-cmyk/vendor-performance-analysis-sql-python-powerbi/blob/main/notebooks/vendor_performance_analysis_interactive.ipynb):** Full interactive Plotly visualizations with hover tooltips, zoom, and filtering.
+
 ---
 ## Research Questions & Key Findings 
 
@@ -134,7 +142,14 @@ vendor-performance-analysis-sql-python-powerbi/
   - Bulk Purchase Savings
   - Performance Heatmap
 
-![Vendor Performance Dashboard](images/dashboard.png)
+![Vendor Performance Dashboard](images/vendor_performance_dashboard.png)
+
+| Deliverable | File Link |
+| :--- | :--- |
+| **Executive Report (PDF)** | [Vendor Performance Report.pdf](Vendor%20Performance%20Report.pdf) |
+| **Presentation Deck (PDF)** | [vendor_performance_presentation.pdf](presentation/vendor_performance_presentation.pdf) |
+| **Editable Slides (PPTX)** | [vendor_performance_presentation.pptx](presentation/vendor_performance_presentation.pptx) |
+
 
 ---
 ## Final Recommendations
@@ -173,5 +188,5 @@ python scripts/get_vendor_summary.py
 Aspiring Data Analyst | SQL • Python • Power BI • Excel  
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dhruvpatidar0613-cmyk)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/<your-linkedin>)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dhruv-patidar-data)
 [![Email](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:dhruvpatidar0613@gmail.com)

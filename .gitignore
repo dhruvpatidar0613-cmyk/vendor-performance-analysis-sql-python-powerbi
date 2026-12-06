@@ -3,3 +3,6 @@ mysql.env
 logs/
 .DS_Store
 *.csv
+__pycache__/
+.ipynb_checkpoints/
+data/

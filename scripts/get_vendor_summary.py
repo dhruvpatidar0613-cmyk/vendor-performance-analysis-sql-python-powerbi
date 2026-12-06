@@ -1,3 +1,5 @@
+"""Automated SQL transformation ETL/ELT pipeline using CTEs to build an analytics-ready vendor summary table."""
+# 1. Import Libraries
 import os
 import time
 import logging
@@ -7,7 +9,7 @@ from dotenv import load_dotenv
 from urllib.parse import quote_plus
 from sqlalchemy import create_engine
 
-# 1. Setup Logging
+# 2. Setup Logging
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(
     filename="logs/get_vendor_summary.log",
@@ -17,14 +19,14 @@ logging.basicConfig(
     force=True,
 )
 
-# 2. Database Engine
+# 3. Database Engine
 load_dotenv("mysql.env")
 password = quote_plus(os.getenv("MYSQL_PASSWORD", ""))
 engine = create_engine(
     f"mysql+pymysql://root:{password}@localhost:3306/vendor_performance2"
 )
 
-
+# 4. Create Vendor Summary with CTEs and Aggregations
 def create_vendor_summary(engine):
     """Aggregate raw tables into a unified vendor summary."""
     final_query = """
@@ -68,7 +70,7 @@ def create_vendor_summary(engine):
     """
     return pd.read_sql(final_query, engine)
 
-
+# 5. Clean Data and Compute Ratios
 def clean_data(df):
     """This function will clean the data: fill nulls, add calculated columns, and remove inf values."""
 
@@ -93,6 +95,7 @@ def clean_data(df):
 
     return df
 
+# 6. Create Target Table with Optimized Data Types
 def create_table(engine):
     """Drop and recreate the target schema with optimized data types."""
     raw_conn = engine.raw_connection()
@@ -124,12 +127,12 @@ def create_table(engine):
     cursor.close()
     raw_conn.close()
 
-
+# 7. Ingest DataFrame into Database function
 def ingest_db(df, table_name, engine):
     """Append the processed DataFrame into the MySQL table."""
     df.to_sql(table_name, con=engine, if_exists="append", index=False)
 
-
+# 8. Main Execution
 if __name__ == "__main__":
     start = time.time()
 
