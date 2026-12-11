@@ -118,7 +118,7 @@ vendor-performance-analysis-sql-python-powerbi/
 
 **Interactive & Static Notebooks:**
 - **[Static Notebook (GitHub Preview)](notebooks/vendor_performance_analysis_static.ipynb):** Renders all charts natively on GitHub.
-- **[Interactive Notebook (nbviewer)](https://nbviewer.org/github/dhruvpatidar0613-cmyk/vendor-performance-analysis-sql-python-powerbi/blob/main/notebooks/vendor_performance_analysis_interactive.ipynb):** Full interactive Plotly visualizations with hover tooltips, zoom, and filtering.
+- **Interactive Notebook (Google Colab):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dhruvpatidar0613-cmyk/vendor-performance-analysis-sql-python-powerbi/blob/main/notebooks/vendor_performance_analysis_interactive.ipynb)
 
 ---
 ## Research Questions & Key Findings 
