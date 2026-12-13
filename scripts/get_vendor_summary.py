@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
 from urllib.parse import quote_plus
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 
 # 2. Setup Logging
 os.makedirs("logs", exist_ok=True)
@@ -132,7 +132,60 @@ def ingest_db(df, table_name, engine):
     """Append the processed DataFrame into the MySQL table."""
     df.to_sql(table_name, con=engine, if_exists="append", index=False)
 
-# 8. Main Execution
+# 8. Post-Load Reconciliation Check
+def reconcile_totals(engine, tolerance=1.00):
+    """Verify materialized summary totals match raw source tables to catch fan-out or dropped rows."""
+    reconciliation_query = text("""
+    SELECT
+        (SELECT ROUND(SUM(p.Dollars), 2)
+         FROM purchases AS p
+         JOIN purchase_prices AS pp ON p.Brand = pp.Brand
+         WHERE p.PurchasePrice > 0) AS raw_purchase_dollars,
+        (SELECT ROUND(SUM(TotalPurchaseDollars), 2)
+         FROM vendor_sales_summary) AS summary_purchase_dollars,
+
+        (SELECT ROUND(SUM(s.SalesDollars), 2)
+         FROM sales AS s
+         INNER JOIN (
+             SELECT DISTINCT p.VendorNumber, p.Brand
+             FROM purchases AS p
+             JOIN purchase_prices AS pp ON p.Brand = pp.Brand
+             WHERE p.PurchasePrice > 0
+         ) AS valid_pairs
+             ON s.VendorNo = valid_pairs.VendorNumber AND s.Brand = valid_pairs.Brand) AS raw_sales_dollars,
+        (SELECT ROUND(SUM(TotalSalesDollars), 2)
+         FROM vendor_sales_summary) AS summary_sales_dollars
+    """)
+
+    with engine.connect() as conn:
+        row = conn.execute(reconciliation_query).mappings().one()
+
+    raw_purch = float(row["raw_purchase_dollars"] or 0)
+    sum_purch = float(row["summary_purchase_dollars"] or 0)
+    raw_sales = float(row["raw_sales_dollars"] or 0)
+    sum_sales = float(row["summary_sales_dollars"] or 0)
+
+    purch_diff = abs(raw_purch - sum_purch)
+    sales_diff = abs(raw_sales - sum_sales)
+
+    logging.info(
+        f"Reconciliation — Purchases: Raw=${raw_purch:,.2f} vs Summary=${sum_purch:,.2f} (Diff=${purch_diff:,.2f})"
+    )
+    logging.info(
+        f"Reconciliation — Sales: Raw=${raw_sales:,.2f} vs Summary=${sum_sales:,.2f} (Diff=${sales_diff:,.2f})"
+    )
+
+    assert purch_diff <= tolerance, (
+        f"Purchase reconciliation failed! Raw=${raw_purch:,.2f}, Summary=${sum_purch:,.2f}, Diff=${purch_diff:,.2f}"
+    )
+    assert sales_diff <= tolerance, (
+        f"Sales reconciliation failed! Raw=${raw_sales:,.2f}, Summary=${sum_sales:,.2f}, Diff=${sales_diff:,.2f}"
+    )
+
+    logging.info("Reconciliation PASSED: Summary totals match raw tables within tolerance.")
+    print(f"Reconciliation PASSED | Purchases: ${sum_purch:,.2f} | Sales: ${sum_sales:,.2f}")
+
+# 9. Main Execution
 if __name__ == "__main__":
     start = time.time()
 
@@ -150,6 +203,9 @@ if __name__ == "__main__":
 
     logging.info("Loading cleaned vendor summary into MySQL...")
     ingest_db(clean_df, "vendor_sales_summary", engine)
+
+    logging.info("Running post-load reconciliation check...")
+    reconcile_totals(engine)
 
     end = time.time()
     total_time = (end - start) / 60
