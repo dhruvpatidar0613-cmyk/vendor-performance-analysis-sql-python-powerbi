@@ -177,8 +177,8 @@ python scripts/get_vendor_summary.py
 ```
 4. Open and run notebooks:
 - `notebooks/exploratory_data_analysis.ipynb`
-- `notebooks/vendor_performance_analysis_static.ipynb`
 - `notebooks/vendor_performance_analysis_interactive.ipynb`
+- `notebooks/vendor_performance_analysis_static.ipynb`
 
 5. Open Power BI Dashboard:
 - `dashboard/vendor_performance_dashboard.pbix`
